@@ -1,18 +1,18 @@
 # opencode-stats
 
-Статистика по всем сессиям [OpenCode](https://opencode.ai) в каталоге: сколько токенов и каких видов израсходовано, сколько было компактизаций и сколько времени заняла работа.
+Statistics for all [OpenCode](https://opencode.ai) sessions in a directory: how many tokens of each kind were spent, how many compactions happened and how long the work took.
 
-Скрипт читает базу OpenCode (`~/.local/share/opencode/opencode.db`) и только на чтение. Зависимостей нет, нужен Python 3.8 или новее. Лицензия — [MIT](LICENSE).
+The tool reads the OpenCode database (`~/.local/share/opencode/opencode.db`) and only does so in read-only mode. It has no dependencies and needs Python 3.8 or newer. License: [MIT](LICENSE).
 
-## Установка
+## Installation
 
-Одной командой из GitHub (нужен доступ к GitHub по SSH):
+From GitHub in one command (requires SSH access to GitHub):
 
 ```bash
 pip install "opencode-stats @ git+ssh://git@github.com/vhaldemar/opencode-stats.git"
 ```
 
-Либо из локальной копии репозитория:
+Or from a local copy of the repository:
 
 ```bash
 git clone git@github.com:vhaldemar/opencode-stats.git ~/repos/opencode-stats
@@ -20,43 +20,43 @@ cd ~/repos/opencode-stats
 pip install -e .
 ```
 
-После этого команда доступна из любого каталога:
+After that the command is available from any directory:
 
 ```bash
-opencode-stats                      # текущий каталог
+opencode-stats                      # current directory
 opencode-stats ~/cloudia/cloud/ml/go/ml
 ```
 
-Без установки можно запускать прямо из репозитория:
+Without installation it can be run straight from the repository:
 
 ```bash
 python3 -m opencode_stats ~/cloudia/cloud/ml/go/ml
 ```
 
-## Что считается
+## What is counted
 
-Отбираются сессии, у которых поле `directory` совпадает с заданным каталогом.
+The tool selects the sessions whose `directory` field equals the given directory.
 
-**Токены.** Считаются по каждому ответу модели:
+**Tokens.** Counted per model response:
 
-| Вид | Что это |
+| Kind | Meaning |
 |---|---|
-| `input` | входные токены без чтения кеша |
-| `output` | выходные токены |
-| `reasoning` | токены рассуждений модели |
-| `cache_read` | входные токены, прочитанные из кеша |
-| `cache_write` | входные токены, записанные в кеш |
+| `input` | input tokens without cache reads |
+| `output` | output tokens |
+| `reasoning` | model reasoning tokens |
+| `cache_read` | input tokens read from the cache |
+| `cache_write` | input tokens written to the cache |
 
-Токены ответов модели и токены запросов компактизаций считаются отдельно: компактизация тоже обращается к модели и тратит токены, но не является ответом на сообщение пользователя.
+Tokens of model responses and tokens of compaction requests are counted separately: a compaction also calls the model and spends tokens, but it is not a response to a user message.
 
-**Компактизации.** Количество запросов на компактизацию с разбивкой на автоматические и ручные.
+**Compactions.** The number of compaction requests, split into automatic and manual.
 
-**Время.** Две величины:
+**Time.** Two figures:
 
-- *Model busy time* — сколько времени модели отвечали. Если несколько сессий или сабагентов работали одновременно, это время считается один раз.
-- *Active time* — время работы сессий без простоев. Промежутки между сообщениями короче порога считаются работой, более длинние — простоем. Порог задаётся параметром `--gap`, по умолчанию 5 минут.
+- *Model busy time* — how long the models were responding. When several sessions or subagents ran at the same time, that time is counted once.
+- *Active time* — session running time without idle gaps. Gaps between messages shorter than a threshold count as work, longer ones as idle time. The threshold is set by `--gap`, 5 minutes by default.
 
-## Пример
+## Example
 
 ```
 $ opencode-stats ~/repos/opencode-plugin-yandex-ai-studio
@@ -79,26 +79,26 @@ Model busy time (no overlap): 23h 40m 31s
 Active time (gaps under 5 min joined): 28h 19m 20s
 ```
 
-Кроме того, выводятся разбивка токенов по моделям и по дням и список самых крупных сессий.
+The output also includes a token breakdown by model and by day, and the list of the largest sessions.
 
-## Параметры
+## Options
 
-| Параметр | Значение |
+| Option | Meaning |
 |---|---|
-| `PATH` | каталог сессий, по умолчанию текущий |
-| `--recursive` | включить сессии подкаталогов |
-| `--since YYYY-MM-DD` | учитывать только сообщения с этой даты |
-| `--gap MINUTES` | простой, который не разрывает активное время (по умолчанию 5) |
-| `--top N` | сколько сессий перечислить, `0` — не показывать (по умолчанию 10) |
-| `--json` | вывести результат в JSON |
-| `--db FILE` | путь к базе OpenCode |
-| `--version` | версия программы |
+| `PATH` | directory of the sessions, current by default |
+| `--recursive` | include sessions in subdirectories |
+| `--since YYYY-MM-DD` | count only messages from this date on |
+| `--gap MINUTES` | an idle gap that does not break active time (5 by default) |
+| `--top N` | how many sessions to list, `0` hides the list (10 by default) |
+| `--json` | print the result as JSON |
+| `--db FILE` | path to the OpenCode database |
+| `--version` | program version |
 
-База ищется по пути `$XDG_DATA_HOME/opencode/opencode.db`, а если переменная не задана — по `~/.local/share/opencode/opencode.db`.
+The database is looked up at `$XDG_DATA_HOME/opencode/opencode.db`, or at `~/.local/share/opencode/opencode.db` when the variable is not set.
 
-## Ограничения
+## Limitations
 
-- **Время приблизительное.** Оно выводится из времени создания сообщений, а не из фактического простоя, поэтому зависит от параметра `--gap`.
-- **Сессии сабагентов попадают в расчёт**, если они записаны в тот же каталог.
-- **Форки не удваивают статистику.** Форк копирует сообщения родителя; копии распознаются по времени создания и числу токенов и считаются один раз.
-- Сессии из старой схемы хранения OpenCode (таблица `session`) тоже учитываются.
+- **Time is approximate.** It is derived from message creation times rather than from actual idle time, so it depends on `--gap`.
+- **Subagent sessions are included** when they are recorded under the same directory.
+- **Forks do not double the statistics.** A fork copies the messages of its parent; the copies are recognised by creation time and token counts and are counted once.
+- Sessions from the older OpenCode storage schema (`session` table) are included too.
