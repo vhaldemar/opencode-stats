@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opencode-stats"
+version = "0.1.0"
+description = "Tokens, compactions and working time of OpenCode sessions in a directory"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.scripts]
+opencode-stats = "opencode_stats:main"
+
+[tool.setuptools]
+packages = ["opencode_stats"]
