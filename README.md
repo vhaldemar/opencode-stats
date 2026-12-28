@@ -6,7 +6,16 @@
 
 ## Установка
 
+Одной командой из GitHub (нужен доступ к GitHub по SSH):
+
 ```bash
+pip install "opencode-stats @ git+ssh://git@github.com/vhaldemar/opencode-stats.git"
+```
+
+Либо из локальной копии репозитория:
+
+```bash
+git clone git@github.com:vhaldemar/opencode-stats.git ~/repos/opencode-stats
 cd ~/repos/opencode-stats
 pip install -e .
 ```
